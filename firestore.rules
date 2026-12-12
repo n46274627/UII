@@ -1,0 +1,15 @@
+rules_version = '2';
+// כל הנתונים נקראים ונכתבים רק דרך השרת (Cloud Functions עם הרשאות מנהל).
+// הדפדפן יכול לקרוא רק את רשומת המשתמש של עצמו - ולא לשנות אותה.
+// טוקנים של גוגל (private/*), שיחות, יומן והגדרות - חסומים לגמרי לדפדפן.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
